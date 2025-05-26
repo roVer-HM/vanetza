@@ -40,7 +40,8 @@ enum class AddrConfMethod {
 
 enum class InterfaceType {
     Unspecified = 0,
-    ITS_G5 = 1
+    ITS_G5 = 1,
+    LTE_V2X = 2
 };
 
 enum class SecurityDecapHandling {
@@ -94,7 +95,7 @@ struct ManagementInformationBase
     TrafficClass itsGnDefaultTrafficClass;
     std::uint32_t vanetzaDefaultSeed; /*< default seed for internal random number generator */
     std::size_t vanetzaCbfMaxCounter; /*< maximum counter value used for Advanced routing */
-    bool vanetzaDeferInitialBeacon; /*< defer first beacon up to itsGnBeaconServiceRetransmitTimer */
+    Clock::duration vanetzaDeferInitialBeacon; /*< defer first beacon by given duration */
     bool vanetzaDisableBeaconing; /*< disable transmission of beacons entirely */
     bool vanetzaMultiHopDuplicateAddressDetection; /*< execute DAD for multi-hop packets */
     bool vanetzaFadingCbfCounter; /*< use fading counters for CBF packet buffer */

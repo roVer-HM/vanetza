@@ -52,16 +52,16 @@ void* copy(asn_TYPE_descriptor_t& td, const void* original)
     ByteBuffer buffer;
 
     asn_enc_rval_t ec;
-    ec = der_encode(&td, const_cast<void*>(original), write_buffer, &buffer);
+    ec = oer_encode(&td, const_cast<void*>(original), write_buffer, &buffer);
     if (ec.encoded == -1) {
-        throw std::runtime_error("DER encoding failed");
+        throw std::runtime_error("OER encoding failed");
     }
 
     asn_dec_rval_t dc;
-    dc = ber_decode(0, &td, &copy, buffer.data(), buffer.size());
+    dc = oer_decode(0, &td, &copy, buffer.data(), buffer.size());
     if (dc.code != RC_OK) {
         free(td, copy);
-        throw std::runtime_error("BER decoding failed");
+        throw std::runtime_error("OER decoding failed");
     }
 
     return copy;
@@ -81,6 +81,16 @@ bool validate(asn_TYPE_descriptor_t& td, const void* t, std::string& error)
         error = errbuf;
     }
     return ok;
+}
+
+int compare(asn_TYPE_descriptor_t& td, const void* a, const void* b)
+{
+    return td.op->compare_struct(&td, a, b);
+}
+
+int print(FILE* stream, asn_TYPE_descriptor_t& td, const void* t)
+{
+    return asn_fprint(stream, &td, t);
 }
 
 std::size_t size_per(asn_TYPE_descriptor_t& td, const void* t)
@@ -137,8 +147,8 @@ std::size_t size_oer(asn_TYPE_descriptor_t& td, const void* t)
         throw std::runtime_error(error_msg.str());
     }
 
-    // Caution! ec.encoded are bits not bytes!
-    return (ec.encoded + 7) / 8;
+    // ec.encoded are bytes for OER encoding
+    return ec.encoded;
 }
 
 ByteBuffer encode_oer(asn_TYPE_descriptor_t& td, const void* t)

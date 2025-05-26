@@ -1,13 +1,16 @@
 name: unit tests
-on: [push, pull_request]
+on:
+  push:
+    branches: [master]
+  pull_request:
 jobs:
   docker-unit-tests:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        ubuntu-version: [bionic, focal, jammy]
+        ubuntu-version: [focal, jammy, noble]
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - run: >
           docker build
           --build-arg UBUNTU_VERSION=${{matrix.ubuntu-version}}
